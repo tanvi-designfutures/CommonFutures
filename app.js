@@ -8,7 +8,7 @@ const CONFIG = {
   // To fill in before going live:
   botUrl: "https://t.me/CommonFutures_Bot", // the Telegram bot's link
   contactEmail: "commonfuturesinfo@gmail.com", // the address people write to
-  pageSize: 50,
+  pageSize: 20,
 };
 
 const LAYERS = {
