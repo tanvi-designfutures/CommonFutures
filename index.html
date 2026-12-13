@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CommonFutures: an open library of signals of change</title>
+  <meta name="description" content="CommonFutures is an open, shared library of signals of change from around the world. Browse approved signals, see possible futures, and add your own.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#signals">Skip to signals</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./">CommonFutures</a>
+      <nav aria-label="Main">
+        <a href="#why">Why</a>
+        <a href="#signals">Signals</a>
+        <a href="#ai">For AIs</a>
+        <a href="#contact">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>An open library of signals of change</h1>
+        <p class="lead">CommonFutures gathers early signs of change from people and signal banks around the world, checks them, links them, and keeps them open for anyone to use.</p>
+        <div class="counts" aria-live="polite">
+          <div><strong id="c-signals">–</strong><span>signals</span></div>
+          <div><strong id="c-sources">–</strong><span>contributors and banks</span></div>
+          <div><strong id="c-places">–</strong><span>places</span></div>
+          <div><strong id="c-topics">–</strong><span>topics</span></div>
+        </div>
+        <div class="cta">
+          <a class="btn primary" id="add-signal" href="#contact">Add a signal</a>
+          <a class="btn" href="#signals">Browse signals</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="why">
+      <div class="wrap">
+        <h2>Why CommonFutures exists</h2>
+        <p>Knowledge about the future sits in silos: inside consultancies, governments and universities, often behind paywalls or in PDFs that nobody can search. CommonFutures brings it into one open, connected place, built by humans and AI together.</p>
+        <div class="why-grid">
+          <article>
+            <h3>For futurists and scanners</h3>
+            <p>Add what you notice in a minute, from Telegram. Your signal is checked, tagged and linked to similar signals from other people and places, so your scanning becomes part of a bigger picture.</p>
+          </article>
+          <article>
+            <h3>For owners of signal banks</h3>
+            <p>Your signals reach more people, with your name on every one. Each signal keeps its original words and credit, sits next to related signals from other banks, and can be read by people and AIs alike.</p>
+          </article>
+          <article>
+            <h3>For everyone</h3>
+            <p>One open record of what is changing, from facts about now to signals, trends and forecasts. Each signal can carry possible futures: how it could grow, collide, reverse or surprise us.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="signals" class="signals">
+      <div class="wrap">
+        <div class="signals-head">
+          <h2>Signals</h2>
+          <div class="view-switch" role="group" aria-label="View">
+            <button type="button" data-view="gallery" aria-pressed="true">Gallery</button>
+            <button type="button" data-view="table" aria-pressed="false">Table</button>
+          </div>
+        </div>
+
+        <form class="filters" id="filters" role="search" onsubmit="return false">
+          <label class="search">
+            <span class="sr">Search signals</span>
+            <input type="search" id="f-q" placeholder="Search signals" autocomplete="off">
+          </label>
+          <label><span class="sr">Topic</span><select id="f-topic"><option value="">All topics</option></select></label>
+          <label><span class="sr">Place</span><select id="f-place"><option value="">All places</option></select></label>
+          <label><span class="sr">Layer</span><select id="f-layer"><option value="">All layers</option></select></label>
+          <label><span class="sr">Horizon</span><select id="f-horizon"><option value="">All horizons</option></select></label>
+          <button type="button" class="link" id="f-clear">Clear</button>
+        </form>
+
+        <p class="result-line" id="result-line" aria-live="polite"></p>
+
+        <div id="gallery" class="gallery"></div>
+        <div id="table-wrap" class="table-wrap" hidden>
+          <table>
+            <thead><tr><th>Signal</th><th>Keywords</th><th>Topics</th><th>Places</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="more"><button type="button" class="btn" id="load-more" hidden>Show more signals</button></div>
+      </div>
+    </section>
+
+    <section id="ai" class="ai">
+      <div class="wrap">
+        <h2>For AIs</h2>
+        <p>Every approved signal and possible future can be read by any AI or script, read-only. Send the public key below in an <code>apikey</code> header.</p>
+        <dl class="ai-list">
+          <dt>Signals</dt><dd><code id="ai-signals"></code></dd>
+          <dt>Possible futures</dt><dd><code id="ai-futures"></code></dd>
+          <dt>Public key</dt><dd><code id="ai-key" class="wrapcode"></code></dd>
+        </dl>
+        <h3>Examples</h3>
+        <p>Latest 20 signals:</p>
+        <pre><code id="ai-ex1"></code></pre>
+        <p>Signals about work:</p>
+        <pre><code id="ai-ex2"></code></pre>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="wrap">
+        <h2>Get in touch</h2>
+        <div class="contact-grid">
+          <article>
+            <h3>Add a signal</h3>
+            <p>Share something you've seen, read or heard that hints at change. It takes three short questions on Telegram.</p>
+            <a class="btn primary" id="add-signal-2" href="#contact">Add a signal on Telegram</a>
+          </article>
+          <article>
+            <h3>Share your signal bank</h3>
+            <p>Run a signal bank or a horizon scan? We'd love to include it, with full credit to you. Write to us and we'll talk about how.</p>
+            <a class="btn" id="mail" href="#contact">Email us</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">CommonFutures. Signals are shown with their original credit and source.</div>
+  </footer>
+
+  <aside id="panel" class="panel" aria-hidden="true" aria-labelledby="p-title" role="dialog" aria-modal="false" tabindex="-1">
+    <div class="panel-head">
+      <button type="button" class="link" id="p-copy">Copy link</button>
+      <button type="button" class="close" id="p-close" aria-label="Close">×</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
