@@ -287,8 +287,43 @@ function setupLinks() {
   $("ai-ex2").textContent = `curl "${base}/public_signals?select=*&or=(what.ilike.*work*,why.ilike.*work*,title.ilike.*work*)" \\\n  -H "apikey: ${CONFIG.key}"`;
 }
 
+// ---------- signal verifier sign-up ----------
+// Adds a private row to verifier_applications. The public key can add rows but never read them.
+const LINKEDIN = /^(https?:\/\/)?([a-z0-9-]+\.)?linkedin\.com\//i;
+function setupVerifyForm() {
+  const form = $("verify-form");
+  if (!form) return;
+  const note = $("verify-note"), btn = $("verify-submit");
+  const tell = (msg, err) => { note.textContent = msg; note.classList.toggle("err", !!err); };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const val = (k) => String(f.get(k) || "").trim();
+    // Bots fill the hidden field; people never see it. Pretend it worked and send nothing.
+    if (val("website")) { form.reset(); tell("Thank you. We have your application and will be in touch by email."); return; }
+    const email = val("email"), linkedin = val("linkedin_url");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { tell("Please enter a valid email address.", true); return; }
+    if (!LINKEDIN.test(linkedin)) { tell("Please enter a LinkedIn profile link, for example https://www.linkedin.com/in/your-name", true); return; }
+    const body = { email, linkedin_url: linkedin, name: val("name") || null, why_interested: val("why_interested") || null };
+    btn.disabled = true; tell("Sending…");
+    try {
+      const res = await fetch(`${CONFIG.api}/verifier_applications`, {
+        method: "POST",
+        headers: { apikey: CONFIG.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) { form.reset(); tell("Thank you. We have your application and will be in touch by email."); }
+      else if (res.status === 409) { tell("We already have an application from this email. We will be in touch."); }
+      else { tell(`Sorry, your application could not be sent. Please try again, or write to ${CONFIG.contactEmail}.`, true); }
+    } catch {
+      tell(`Sorry, your application could not be sent. Please try again, or write to ${CONFIG.contactEmail}.`, true);
+    } finally { btn.disabled = false; }
+  });
+}
+
 function init() {
   setupLinks();
+  setupVerifyForm();
   document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   let t;
   $("f-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadSignals(true), 350); });

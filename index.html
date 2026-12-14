@@ -17,6 +17,7 @@
         <a href="#why">Why</a>
         <a href="#signals">Signals</a>
         <a href="#ai">For AIs</a>
+        <a href="#verify">Become a verifier</a>
         <a href="#contact">Get in touch</a>
       </nav>
     </div>
@@ -121,6 +122,33 @@
         <pre><code id="ai-ex1"></code></pre>
         <p>Signals about work:</p>
         <pre><code id="ai-ex2"></code></pre>
+      </div>
+    </section>
+
+    <section id="verify" class="verify">
+      <div class="wrap">
+        <h2>Become a signal verifier</h2>
+        <p class="intro">Verifiers read new signals and decide which ones join the library. If you would like to help, tell us a little about yourself.</p>
+        <form id="verify-form" class="verify-form" novalidate>
+          <label>Name <span class="opt">(optional)</span>
+            <input type="text" name="name" maxlength="120" autocomplete="name">
+          </label>
+          <label>Email
+            <input type="email" name="email" required maxlength="254" autocomplete="email">
+          </label>
+          <label>LinkedIn profile
+            <input type="url" name="linkedin_url" required maxlength="300" placeholder="https://www.linkedin.com/in/your-name" autocomplete="url">
+          </label>
+          <label>Why are you interested? <span class="opt">(optional)</span>
+            <textarea name="why_interested" rows="4" maxlength="2000"></textarea>
+          </label>
+          <div class="hp" aria-hidden="true">
+            <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <p class="consent">We use your details only to review your application and give you access. Only the CommonFutures team sees them.</p>
+          <button type="submit" class="btn primary" id="verify-submit">Apply</button>
+          <p class="form-note" id="verify-note" role="status" aria-live="polite"></p>
+        </form>
       </div>
     </section>
 
