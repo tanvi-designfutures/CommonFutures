@@ -45,7 +45,7 @@ const cleanTerm = (q) => q.replace(/[,()*:"\\%{}]/g, " ").replace(/\s+/g, " ").t
 
 function listQuery(offset) {
   const p = new URLSearchParams();
-  p.set("select", "id,what,keywords,domains,places,strength");
+  p.set("select", "id,what,keywords,domains,places,strength,flag_count");
   p.set("order", "created_at.desc");
   p.set("limit", CONFIG.pageSize);
   p.set("offset", offset);
@@ -116,6 +116,7 @@ function fillSelect(id, values, label) {
 
 // ---------- render ----------
 const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+const flaggedText = (n) => `Flagged by ${n} ${n === 1 ? "person" : "people"}`;
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -142,12 +143,13 @@ function render() {
     : "No signals match. Try other words or clear the filters.";
   for (const r of state.rows) {
     const card = el("button", { type: "button", class: "card", "data-id": r.id }, chips(r.keywords), el("p", { text: r.what || "" }),
-      r.strength ? el("span", { class: "strength", text: `Strength: ${cap(r.strength)}` }) : null);
+      r.strength ? el("span", { class: "strength", text: `Strength: ${cap(r.strength)}` }) : null,
+      r.flag_count > 0 ? el("span", { class: "flagged", text: flaggedText(r.flag_count) }) : null);
     card.addEventListener("click", () => openPanel(r.id));
     gallery.append(card);
 
     const tr = el("tr", { tabindex: "0", "data-id": r.id },
-      el("td", { class: "desc", text: r.what || "" }),
+      el("td", { class: "desc" }, r.what || "", r.flag_count > 0 ? el("span", { class: "flagged", text: flaggedText(r.flag_count) }) : null),
       el("td", {}, chips(r.keywords)),
       el("td", { text: (r.domains || []).map(cap).join(", ") }),
       el("td", { text: (r.places || []).join(", ") }),
@@ -208,12 +210,14 @@ async function openPanel(id) {
 
     const futuresBox = el("div", {}, el("p", { class: "muted", text: "Loading…" }));
     const similarBox = el("div", {}, el("p", { class: "muted", text: "Loading…" }));
+    const flagBox = flagSection(s);
     body.replaceChildren(
       el("h2", { id: "p-title", text: s.title || "Signal" }),
       el("h3", { text: "What's happening" }), el("p", { text: s.what || "" }),
       s.why ? el("h3", { text: "Why it matters" }) : null, s.why ? el("p", { text: s.why }) : null,
       meta,
       s.keywords?.length ? el("h3", { text: "Keywords" }) : null, s.keywords?.length ? chips(s.keywords) : null,
+      flagBox,
       el("h3", { text: "Possible futures" }), futuresBox,
       el("h3", { text: "Similar signals" }), similarBox,
     );
@@ -222,6 +226,90 @@ async function openPanel(id) {
   } catch (e) {
     if (state.openId === id) body.replaceChildren(el("p", { class: "muted", text: "This signal couldn't load just now." }));
   }
+}
+
+// ---------- flag a signal ----------
+// Adds a private row to signal_flags. The public key can add flags but never read them;
+// the page only sees how many flags each signal has.
+const FLAG_REASONS = [
+  ["misrepresents_community", "It misrepresents my community"],
+  ["not_accurate", "It isn't accurate"],
+  ["private_or_harmful", "It shares private or harmful details"],
+  ["other", "Something else"],
+];
+function flagSection(s) {
+  const id = s.id;
+  let count = Number(s.flag_count) || 0;
+  const countEl = el("span", { class: "flagged" }, count > 0 ? flaggedText(count) : null);
+  const toggle = el("button", { type: "button", class: "link", "aria-expanded": "false", "aria-controls": `flag-form-${id}`, text: "Flag this signal" });
+
+  const reasons = el("fieldset", { class: "flag-reasons" }, el("legend", { text: "What's wrong?" }));
+  for (const [value, label] of FLAG_REASONS) {
+    reasons.append(el("label", {}, el("input", { type: "radio", name: "reason", value, required: "" }), " ", label));
+  }
+  const note = el("p", { class: "form-note", role: "status", "aria-live": "polite" });
+  const send = el("button", { type: "submit", class: "btn primary", text: "Send" });
+  const cancel = el("button", { type: "button", class: "link", text: "Cancel" });
+  const form = el("form", { class: "flag-form", id: `flag-form-${id}`, novalidate: "" },
+    reasons,
+    el("label", {}, "Tell us more ", el("span", { class: "opt", text: "(optional)" }),
+      el("textarea", { name: "details", rows: "4", maxlength: "2000" })),
+    el("label", {}, "Email ", el("span", { class: "opt", text: "(optional, if you'd like a reply)" }),
+      el("input", { type: "email", name: "email", maxlength: "254", autocomplete: "email" })),
+    el("label", { class: "check" }, el("input", { type: "checkbox", name: "is_community_member" }), " I'm part of the community this is about"),
+    el("div", { class: "hp", "aria-hidden": "true" },
+      el("label", {}, "Leave this empty ", el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" }))),
+    el("p", { class: "consent", text: "Only the CommonFutures team and signal verifiers see what you write here, to review this signal. Your email is seen only by the CommonFutures team, to reply to you." }),
+    el("div", { class: "flag-actions" }, send, cancel),
+    note,
+  );
+  form.hidden = true;
+
+  const tell = (msg, err) => { note.textContent = msg; note.classList.toggle("err", !!err); };
+  const show = (open) => {
+    form.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) { tell(""); form.scrollIntoView({ block: "nearest" }); form.querySelector("input[name=reason]").focus(); }
+  };
+  toggle.addEventListener("click", () => show(form.hidden));
+  cancel.addEventListener("click", () => { form.reset(); show(false); toggle.focus(); });
+
+  const thanks = () => {
+    form.reset();
+    form.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.replaceWith(el("span", { class: "muted", text: "Thank you. We'll review this signal." }));
+  };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const val = (k) => String(f.get(k) || "").trim();
+    // Bots fill the hidden field; people never see it. Pretend it worked and send nothing.
+    if (val("website")) { thanks(); return; }
+    const reason = val("reason");
+    if (!FLAG_REASONS.some(([v]) => v === reason)) { tell("Please choose what's wrong.", true); return; }
+    const email = val("email");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { tell("Please enter a valid email address, or leave it empty.", true); return; }
+    const body = { signal_id: id, reason, details: val("details") || null, email: email || null, is_community_member: f.get("is_community_member") === "on" };
+    send.disabled = true; tell("Sending…");
+    try {
+      const res = await fetch(`${CONFIG.api}/signal_flags`, {
+        method: "POST",
+        headers: { apikey: CONFIG.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      count += 1;
+      countEl.textContent = flaggedText(count);
+      const row = state.rows.find((r) => r.id === id);
+      if (row) { row.flag_count = count; render(); }
+      thanks();
+    } catch {
+      tell(`Sorry, your flag could not be sent. Please try again, or write to ${CONFIG.contactEmail}.`, true);
+    } finally { send.disabled = false; }
+  });
+
+  return el("div", { class: "flag" }, el("p", { class: "flag-line" }, countEl, toggle), form);
 }
 
 async function loadFutures(id, box) {
