@@ -467,10 +467,10 @@ function setupLinks() {
 }
 
 async function copyPrompt() {
-  const text = $("ai-prompt").textContent.trim();
+  const text = $("ai-link").textContent.trim();
   const btn = $("ai-copy");
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
-  catch { window.prompt("Copy this text:", text); }
+  catch { window.prompt("Copy this link:", text); }
   setTimeout(() => (btn.textContent = "Copy"), 1800);
 }
 

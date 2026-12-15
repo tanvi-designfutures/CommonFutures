@@ -117,24 +117,20 @@
     <section id="ai" class="ai">
       <div class="wrap">
         <h2>Ask an AI about the signals</h2>
-        <p>You can ask an AI assistant, like Claude or ChatGPT, questions about the future using the signals in this library.</p>
-        <ol>
-          <li>Copy the text below.</li>
-          <li>Paste it into your AI assistant and add your question at the end.</li>
-        </ol>
-        <div class="prompt-box">
-          <p id="ai-prompt">Read the signals of change in the CommonFutures library at this link: https://wohjvlttkqewdcfpztbx.supabase.co/rest/v1/public_signals?select=title,what,why,source_url,added_by,themes,countries,layer,strength&amp;apikey=sb_publishable_I6wV5Mvrq3qBRCYgTZOUMw_X-SK0pWa Answer my question using these signals. For each point, name the signal it comes from and its source. My question is:</p>
-          <button type="button" class="btn" id="ai-copy">Copy</button>
+        <p>Use this library to ask your AI questions about the future. Copy the link below, paste it into your AI assistant, and ask questions like:</p>
+        <div class="link-box">
+          <code id="ai-link">https://tanvi-designfutures.github.io/CommonFutures/signals.json</code>
+          <div class="link-actions">
+            <button type="button" class="btn" id="ai-copy">Copy</button>
+            <a class="btn" href="signals.json" download="commonfutures-signals.json">Download the signals</a>
+          </div>
         </div>
-        <h3>Questions you could ask</h3>
         <ul>
-          <li>What early signs of change could affect jobs in my field in the next ten years?</li>
-          <li>Which signals point to new risks or opportunities for my country?</li>
-          <li>What surprising signals are there about food, water or climate?</li>
-          <li>Which signals could clash with each other, and what might happen then?</li>
-          <li>What could these signals mean for young people?</li>
+          <li>Based on this database, what could the future of money look like by 2035?</li>
+          <li>Based on this database, what new governance concerns should education ministries prepare for in the next ten years?</li>
+          <li>I'm a UX designer. Based on this database, what skills should I learn in the next five years to secure my career?</li>
         </ul>
-        <p>Some AI assistants can't open links. If yours says it can't, try one that can browse the web.</p>
+        <p>If your AI can't open the link, download the file and upload it to your AI instead.</p>
       </div>
     </section>
 

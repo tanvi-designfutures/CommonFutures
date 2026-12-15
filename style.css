@@ -97,8 +97,9 @@ td.desc { min-width: 280px; }
 .empty { color: var(--muted); padding: 1.5rem 0; }
 
 .ai .wrap > p, .ai ol, .ai ul { max-width: 70ch; }
-.prompt-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin: 1rem 0 1.5rem; max-width: 70ch; display: grid; gap: .75rem; justify-items: start; }
-.prompt-box p { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.link-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin: 1rem 0 1.25rem; max-width: 70ch; display: grid; gap: .75rem; }
+.link-box code { overflow-wrap: anywhere; word-break: break-word; }
+.link-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .foot { border-top: 1px solid var(--line); padding: 1.5rem 0; color: var(--muted); font-size: .85rem; }
 
