@@ -86,13 +86,13 @@ async function loadSignals(reset) {
 }
 
 // Counts come from one small lookup; filter choices from a light read of the tags of every approved signal.
-const COUNTERS = ["c-signals", "c-topics", "c-countries", "c-banks", "c-people", "c-ai"];
+const COUNTERS = ["c-signals", "c-topics", "c-countries", "c-banks", "c-people"];
 async function loadCounts() {
   try {
     const { data: c } = await api("rpc/public_signal_counts", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     const set = (id, v) => ($(id).textContent = Number.isFinite(v) ? v : "–");
     set("c-signals", c.signals); set("c-topics", c.topics); set("c-countries", c.countries);
-    set("c-banks", c.banks); set("c-people", c.contributors); set("c-ai", c.ai_signals);
+    set("c-banks", c.banks); set("c-people", c.contributors);
   } catch (e) {
     COUNTERS.forEach((id) => ($(id).textContent = "–"));
   }

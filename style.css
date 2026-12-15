@@ -40,7 +40,7 @@ nav a:hover { color: var(--ink); }
 .hero { padding: 3.5rem 0 2.5rem; }
 .hero h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0 0 .75rem; max-width: 22ch; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 60ch; margin: 0 0 1.75rem; }
-.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; max-width: 720px; margin-bottom: 1.75rem; }
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; max-width: 720px; margin-bottom: 1.75rem; }
 .counts div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; }
 .counts strong { display: block; font-size: 1.7rem; }
 .counts span { color: var(--muted); font-size: .85rem; }
