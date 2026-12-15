@@ -1,0 +1,60 @@
+name: Daily signals file
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # every day at 04:30 UTC (10:00 AM India)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public signals and write signals.json
+        run: |
+          python3 - <<'PY'
+          import json, datetime, urllib.request, os
+          url = ("https://wohjvlttkqewdcfpztbx.supabase.co/rest/v1/public_signals"
+                 "?select=title,what,why,source_url,added_by,themes,countries,layer,strength"
+                 "&order=created_at.desc")
+          key = "sb_publishable_I6wV5Mvrq3qBRCYgTZOUMw_X-SK0pWa"
+          req = urllib.request.Request(url, headers={"apikey": key, "Accept": "application/json"})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              signals = json.load(r)
+          if not isinstance(signals, list) or not signals:
+              raise SystemExit("No signals returned; leaving the file as it is.")
+          old = None
+          if os.path.exists("signals.json"):
+              try:
+                  old = json.load(open("signals.json", encoding="utf-8")).get("signals")
+              except Exception:
+                  old = None
+          if old == signals:
+              print("No change in signals.")
+              raise SystemExit(0)
+          out = {
+              "note": "Signals of change from the CommonFutures library. Each signal keeps its original credit and source.",
+              "source": "CommonFutures, https://tanvi-designfutures.github.io/CommonFutures/",
+              "made_on": datetime.date.today().isoformat(),
+              "count": len(signals),
+              "signals": signals,
+          }
+          with open("signals.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=1)
+              f.write("\n")
+          print(f"Wrote {len(signals)} signals.")
+          PY
+      - name: Commit if changed
+        run: |
+          if git status --porcelain signals.json | grep -q .; then
+            git config user.name "CommonFutures bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add signals.json
+            git commit -m "Update signals.json"
+            git push
+          else
+            echo "Nothing to commit."
+          fi
