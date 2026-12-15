@@ -45,7 +45,7 @@ const cleanTerm = (q) => q.replace(/[,()*:"\\%{}]/g, " ").replace(/\s+/g, " ").t
 
 function listQuery(offset) {
   const p = new URLSearchParams();
-  p.set("select", "id,what,keywords,domains,places");
+  p.set("select", "id,what,keywords,domains,places,strength");
   p.set("order", "created_at.desc");
   p.set("limit", CONFIG.pageSize);
   p.set("offset", offset);
@@ -141,7 +141,8 @@ function render() {
     ? `Showing ${shown} of ${state.total} signal${state.total === 1 ? "" : "s"}`
     : "No signals match. Try other words or clear the filters.";
   for (const r of state.rows) {
-    const card = el("button", { type: "button", class: "card", "data-id": r.id }, chips(r.keywords), el("p", { text: r.what || "" }));
+    const card = el("button", { type: "button", class: "card", "data-id": r.id }, chips(r.keywords), el("p", { text: r.what || "" }),
+      r.strength ? el("span", { class: "strength", text: `Strength: ${cap(r.strength)}` }) : null);
     card.addEventListener("click", () => openPanel(r.id));
     gallery.append(card);
 
@@ -149,7 +150,8 @@ function render() {
       el("td", { class: "desc", text: r.what || "" }),
       el("td", {}, chips(r.keywords)),
       el("td", { text: (r.domains || []).map(cap).join(", ") }),
-      el("td", { text: (r.places || []).join(", ") }));
+      el("td", { text: (r.places || []).join(", ") }),
+      el("td", { text: r.strength ? cap(r.strength) : "" }));
     tr.addEventListener("click", () => openPanel(r.id));
     tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPanel(r.id); } });
     body.append(tr);
@@ -200,6 +202,7 @@ async function openPanel(id) {
     row("Added on", s.created_at ? new Date(s.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : null);
     row("Layer", LAYERS[s.layer] || null);
     row("Horizon", HORIZONS[s.horizon] || null);
+    row("Strength", s.strength ? cap(s.strength) : null);
     row("Places", (s.places || []).join(", ") || null);
     row("Topics", (s.domains || []).map(cap).join(", ") || null);
 
