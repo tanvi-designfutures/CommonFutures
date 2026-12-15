@@ -153,3 +153,6 @@ td.desc .flagged { display: block; margin-top: .3rem; }
 .flag-form .consent { color: var(--muted); font-size: .88rem; }
 .flag-actions { display: flex; gap: 1rem; align-items: center; }
 .flag-form button[disabled] { opacity: .6; cursor: default; }
+.future-add { margin-top: .8rem; display: grid; gap: .6rem; justify-items: start; }
+.future-add .future-form { margin-top: 0; justify-self: stretch; }
+.future-add > p.muted:empty { display: none; }

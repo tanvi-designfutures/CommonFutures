@@ -218,7 +218,7 @@ async function openPanel(id) {
       meta,
       s.keywords?.length ? el("h3", { text: "Keywords" }) : null, s.keywords?.length ? chips(s.keywords) : null,
       flagBox,
-      el("h3", { text: "Possible futures" }), futuresBox,
+      el("h3", { text: "Possible futures" }), futuresBox, futureSection(id, futuresBox),
       el("h3", { text: "Similar signals" }), similarBox,
     );
     loadFutures(id, futuresBox);
@@ -312,18 +312,99 @@ function flagSection(s) {
   return el("div", { class: "flag" }, el("p", { class: "flag-line" }, countEl, toggle), form);
 }
 
+const futureItem = (f) => el("li", {},
+  el("div", { class: "kind", text: KINDS[f.kind] || "Idea" }),
+  el("p", { text: f.story || "" }),
+  el("div", { class: "by", text: `By ${f.added_by || "Anonymous"}` }));
+
 async function loadFutures(id, box) {
   try {
     const { data } = await api(`public_futures?signal_id=eq.${id}&select=kind,story,added_by,created_at&order=created_at.asc`);
     if (state.openId !== id) return;
-    if (!data.length) { box.replaceChildren(el("p", { class: "muted", text: "No possible futures yet. You can imagine one on Telegram with /futures." })); return; }
+    if (!data.length) { box.replaceChildren(el("p", { class: "muted", text: "No possible futures yet." })); return; }
     const ul = el("ul", { class: "futures" });
-    for (const f of data) ul.append(el("li", {},
-      el("div", { class: "kind", text: KINDS[f.kind] || "Idea" }),
-      el("p", { text: f.story || "" }),
-      el("div", { class: "by", text: `By ${f.added_by || "Anonymous"}` })));
+    for (const f of data) ul.append(futureItem(f));
     box.replaceChildren(ul);
   } catch (e) { if (state.openId === id) box.replaceChildren(el("p", { class: "muted", text: "Couldn't load possible futures." })); }
+}
+
+// ---------- imagine a possible future ----------
+// Adds a future through the add_possible_future function in Supabase. It goes public at once,
+// unless the database's word check holds it back as obscene or hateful.
+const FUTURE_ERRORS = {
+  too_short: "Please write a little more.",
+  too_long: "Please keep it under 1,000 characters.",
+  name_too_long: "Please keep your name under 80 characters.",
+  duplicate: "This future is already on this signal.",
+  too_many: "Many futures were added to this signal just now. Please try again later.",
+  no_signal: "This signal isn't available.",
+};
+function futureSection(id, listBox) {
+  const toggle = el("button", { type: "button", class: "btn", "aria-expanded": "false", "aria-controls": `future-form-${id}`, text: "Imagine a possible future" });
+  const note = el("p", { class: "form-note", role: "status", "aria-live": "polite" });
+  const send = el("button", { type: "submit", class: "btn primary", text: "Add" });
+  const cancel = el("button", { type: "button", class: "link", text: "Cancel" });
+  const form = el("form", { class: "flag-form future-form", id: `future-form-${id}`, novalidate: "" },
+    el("label", {}, "If this change keeps going, what could the world look like?",
+      el("textarea", { name: "story", rows: "4", maxlength: "1000", required: "" })),
+    el("label", {}, "Your name ", el("span", { class: "opt", text: "(optional, leave empty to show as Anonymous)" }),
+      el("input", { type: "text", name: "name", maxlength: "80", autocomplete: "name" })),
+    el("div", { class: "hp", "aria-hidden": "true" },
+      el("label", {}, "Leave this empty ", el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" }))),
+    el("p", { class: "consent", text: "Possible futures are imagined by the community and are not checked. Yours shows on this signal straight away." }),
+    el("div", { class: "flag-actions" }, send, cancel),
+    note,
+  );
+  form.hidden = true;
+
+  const tell = (msg, err) => { note.textContent = msg; note.classList.toggle("err", !!err); };
+  const show = (open) => {
+    form.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) { tell(""); form.scrollIntoView({ block: "nearest" }); form.querySelector("textarea").focus(); }
+  };
+  toggle.addEventListener("click", () => show(form.hidden));
+  cancel.addEventListener("click", () => { form.reset(); show(false); toggle.focus(); });
+
+  const done = (msg) => { form.reset(); show(false); tell(""); after.textContent = msg; };
+  const after = el("p", { class: "muted", role: "status", "aria-live": "polite" });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const val = (k) => String(f.get(k) || "").trim();
+    // Bots fill the hidden field; people never see it. Pretend it worked and send nothing.
+    if (val("website")) { done("Thank you. Your future is added."); return; }
+    const story = val("story");
+    if (story.length < 5) { tell(FUTURE_ERRORS.too_short, true); return; }
+    const name = val("name");
+    send.disabled = true; tell("Adding…");
+    try {
+      const res = await fetch(`${CONFIG.api}/rpc/add_possible_future`, {
+        method: "POST",
+        headers: { apikey: CONFIG.key, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ signal: id, story, name: name || null }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const known = FUTURE_ERRORS[out?.message];
+        tell(known || `Sorry, your future could not be added. Please try again, or write to ${CONFIG.contactEmail}.`, true);
+        return;
+      }
+      if (out?.status === "approved") {
+        let ul = listBox.querySelector("ul.futures");
+        if (!ul) { ul = el("ul", { class: "futures" }); listBox.replaceChildren(ul); }
+        ul.append(futureItem({ kind: null, story, added_by: name || "Anonymous" }));
+        done("Thank you. Your future is added.");
+      } else {
+        done("Thank you. This future can't be shown because it has words we don't publish.");
+      }
+    } catch {
+      tell(`Sorry, your future could not be added. Please try again, or write to ${CONFIG.contactEmail}.`, true);
+    } finally { send.disabled = false; }
+  });
+
+  return el("div", { class: "future-add" }, toggle, form, after);
 }
 
 async function loadSimilar(id, box) {
