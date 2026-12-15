@@ -16,7 +16,7 @@
       <nav aria-label="Main">
         <a href="#why">Why</a>
         <a href="#signals">Signals</a>
-        <a href="#ai">For AIs</a>
+        <a href="#ai">Ask an AI</a>
         <a href="#verify">Become a verifier</a>
         <a href="#contact">Get in touch</a>
       </nav>
@@ -116,18 +116,25 @@
 
     <section id="ai" class="ai">
       <div class="wrap">
-        <h2>For AIs</h2>
-        <p>Every approved signal and possible future can be read by any AI or script, read-only. Send the public key below in an <code>apikey</code> header.</p>
-        <dl class="ai-list">
-          <dt>Signals</dt><dd><code id="ai-signals"></code></dd>
-          <dt>Possible futures</dt><dd><code id="ai-futures"></code></dd>
-          <dt>Public key</dt><dd><code id="ai-key" class="wrapcode"></code></dd>
-        </dl>
-        <h3>Examples</h3>
-        <p>Latest 20 signals:</p>
-        <pre><code id="ai-ex1"></code></pre>
-        <p>Signals about work:</p>
-        <pre><code id="ai-ex2"></code></pre>
+        <h2>Ask an AI about the signals</h2>
+        <p>You can ask an AI assistant, like Claude or ChatGPT, questions about the future using the signals in this library.</p>
+        <ol>
+          <li>Copy the text below.</li>
+          <li>Paste it into your AI assistant and add your question at the end.</li>
+        </ol>
+        <div class="prompt-box">
+          <p id="ai-prompt">Read the signals of change in the CommonFutures library at this link: https://wohjvlttkqewdcfpztbx.supabase.co/rest/v1/public_signals?select=title,what,why,source_url,added_by,themes,countries,layer,strength&amp;apikey=sb_publishable_I6wV5Mvrq3qBRCYgTZOUMw_X-SK0pWa Answer my question using these signals. For each point, name the signal it comes from and its source. My question is:</p>
+          <button type="button" class="btn" id="ai-copy">Copy</button>
+        </div>
+        <h3>Questions you could ask</h3>
+        <ul>
+          <li>What early signs of change could affect jobs in my field in the next ten years?</li>
+          <li>Which signals point to new risks or opportunities for my country?</li>
+          <li>What surprising signals are there about food, water or climate?</li>
+          <li>Which signals could clash with each other, and what might happen then?</li>
+          <li>What could these signals mean for young people?</li>
+        </ul>
+        <p>Some AI assistants can't open links. If yours says it can't, try one that can browse the web.</p>
       </div>
     </section>
 

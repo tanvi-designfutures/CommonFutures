@@ -464,13 +464,14 @@ function setupLinks() {
     if (CONFIG.botUrl) { $(id).href = CONFIG.botUrl; $(id).target = "_blank"; $(id).rel = "noopener"; }
   }
   if (CONFIG.contactEmail) $("mail").href = `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent("CommonFutures")}`;
+}
 
-  const base = CONFIG.api;
-  $("ai-signals").textContent = `${base}/public_signals`;
-  $("ai-futures").textContent = `${base}/public_futures`;
-  $("ai-key").textContent = CONFIG.key;
-  $("ai-ex1").textContent = `curl "${base}/public_signals?select=*&order=created_at.desc&limit=20" \\\n  -H "apikey: ${CONFIG.key}"`;
-  $("ai-ex2").textContent = `curl "${base}/public_signals?select=*&or=(what.ilike.*work*,why.ilike.*work*,title.ilike.*work*)" \\\n  -H "apikey: ${CONFIG.key}"`;
+async function copyPrompt() {
+  const text = $("ai-prompt").textContent.trim();
+  const btn = $("ai-copy");
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+  catch { window.prompt("Copy this text:", text); }
+  setTimeout(() => (btn.textContent = "Copy"), 1800);
 }
 
 // ---------- signal verifier sign-up ----------
@@ -519,6 +520,7 @@ function init() {
   $("p-close").addEventListener("click", closePanel);
   $("scrim").addEventListener("click", closePanel);
   $("p-copy").addEventListener("click", copyLink);
+  $("ai-copy").addEventListener("click", copyPrompt);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openId) closePanel(); });
 
   loadFacets();

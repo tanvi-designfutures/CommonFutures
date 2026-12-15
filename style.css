@@ -91,10 +91,9 @@ td.desc { min-width: 280px; }
 .more { text-align: center; margin-top: 1.25rem; }
 .empty { color: var(--muted); padding: 1.5rem 0; }
 
-.ai pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .8rem; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
-.ai-list { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
-.ai-list dt { color: var(--muted); }
-.ai-list dd { margin: 0; word-break: break-all; }
+.ai .wrap > p, .ai ol, .ai ul { max-width: 70ch; }
+.prompt-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin: 1rem 0 1.5rem; max-width: 70ch; display: grid; gap: .75rem; justify-items: start; }
+.prompt-box p { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 
 .foot { border-top: 1px solid var(--line); padding: 1.5rem 0; color: var(--muted); font-size: .85rem; }
 
