@@ -30,9 +30,11 @@
         <p class="lead">CommonFutures gathers early signs of change from people and signal banks around the world, checks them, links them, and keeps them open for anyone to use.</p>
         <div class="counts" aria-live="polite">
           <div><strong id="c-signals">–</strong><span>signals</span></div>
-          <div><strong id="c-sources">–</strong><span>contributors and banks</span></div>
-          <div><strong id="c-places">–</strong><span>places</span></div>
           <div><strong id="c-topics">–</strong><span>topics</span></div>
+          <div><strong id="c-countries">–</strong><span>countries</span></div>
+          <div><strong id="c-banks">–</strong><span>signal banks</span></div>
+          <div><strong id="c-people">–</strong><span>contributors</span></div>
+          <div><strong id="c-ai">–</strong><span>from the AI scanner</span></div>
         </div>
         <div class="cta">
           <a class="btn primary" id="add-signal" href="#contact">Add a signal</a>
@@ -89,7 +91,8 @@
             <input type="search" id="f-q" placeholder="Search signals" autocomplete="off">
           </label>
           <label><span class="sr">Topic</span><select id="f-topic"><option value="">All topics</option></select></label>
-          <label><span class="sr">Place</span><select id="f-place"><option value="">All places</option></select></label>
+          <label><span class="sr">Country</span><select id="f-country"><option value="">All countries</option></select></label>
+          <label><span class="sr">Signal bank</span><select id="f-bank"><option value="">All signal banks</option></select></label>
           <label><span class="sr">Layer</span><select id="f-layer"><option value="">All layers</option></select></label>
           <label><span class="sr">Horizon</span><select id="f-horizon"><option value="">All horizons</option></select></label>
           <button type="button" class="link" id="f-clear">Clear</button>
@@ -100,7 +103,7 @@
         <div id="gallery" class="gallery"></div>
         <div id="table-wrap" class="table-wrap" hidden>
           <table>
-            <thead><tr><th>Signal</th><th>Keywords</th><th>Topics</th><th>Places</th><th>Strength</th></tr></thead>
+            <thead><tr><th>Signal</th><th>Keywords</th><th>Topics</th><th>Countries</th><th>Strength</th></tr></thead>
             <tbody id="table-body"></tbody>
           </table>
         </div>

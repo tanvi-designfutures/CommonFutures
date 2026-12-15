@@ -45,13 +45,14 @@ const cleanTerm = (q) => q.replace(/[,()*:"\\%{}]/g, " ").replace(/\s+/g, " ").t
 
 function listQuery(offset) {
   const p = new URLSearchParams();
-  p.set("select", "id,what,keywords,domains,places,strength,flag_count");
+  p.set("select", "id,what,keywords,themes,countries,regions,strength,flag_count");
   p.set("order", "created_at.desc");
   p.set("limit", CONFIG.pageSize);
   p.set("offset", offset);
-  const topic = $("f-topic").value, place = $("f-place").value, layer = $("f-layer").value, horizon = $("f-horizon").value;
-  if (topic) p.set("domains", `cs.${arrLit(topic)}`);
-  if (place) p.set("places", `cs.${arrLit(place)}`);
+  const topic = $("f-topic").value, country = $("f-country").value, bank = $("f-bank").value, layer = $("f-layer").value, horizon = $("f-horizon").value;
+  if (topic) p.set("themes", `cs.${arrLit(topic)}`);
+  if (country) p.set("countries", `cs.${arrLit(country)}`);
+  if (bank) p.set("added_by", `eq.${bank}`);
   if (layer) p.set("layer", `eq.${layer}`);
   if (horizon) p.set("horizon", `eq.${horizon}`);
   const q = cleanTerm($("f-q").value);
@@ -84,28 +85,39 @@ async function loadSignals(reset) {
   }
 }
 
-// Counts and filter choices, from a light read of the tags of every approved signal.
-async function loadFacets() {
+// Counts come from one small lookup; filter choices from a light read of the tags of every approved signal.
+const COUNTERS = ["c-signals", "c-topics", "c-countries", "c-banks", "c-people", "c-ai"];
+async function loadCounts() {
   try {
-    const { data } = await api("public_signals?select=places,domains,added_by,layer,horizon");
-    const places = new Set(), topics = new Set(), sources = new Set(), layers = new Set(), horizons = new Set();
+    const { data: c } = await api("rpc/public_signal_counts", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const set = (id, v) => ($(id).textContent = Number.isFinite(v) ? v : "–");
+    set("c-signals", c.signals); set("c-topics", c.topics); set("c-countries", c.countries);
+    set("c-banks", c.banks); set("c-people", c.contributors); set("c-ai", c.ai_signals);
+  } catch (e) {
+    COUNTERS.forEach((id) => ($(id).textContent = "–"));
+  }
+}
+
+async function loadFacets() {
+  loadCounts();
+  try {
+    const { data } = await api("public_signals?select=themes,countries,added_by,source_group,layer,horizon");
+    const countries = new Set(), topics = new Set(), banks = new Set(), layers = new Set(), horizons = new Set();
     for (const r of data) {
-      (r.places || []).forEach((x) => x && places.add(x));
-      (r.domains || []).forEach((x) => x && topics.add(x));
-      if (r.added_by) sources.add(r.added_by.replace(/\s*\(via [^)]*\)\s*$/i, "").trim().toLowerCase());
+      (r.countries || []).forEach((x) => x && countries.add(x));
+      (r.themes || []).forEach((x) => x && topics.add(x));
+      if (r.source_group === "bank" && r.added_by) banks.add(r.added_by);
       if (r.layer) layers.add(r.layer);
       if (r.horizon) horizons.add(r.horizon);
     }
-    $("c-signals").textContent = data.length;
-    $("c-sources").textContent = sources.size;
-    $("c-places").textContent = places.size;
-    $("c-topics").textContent = topics.size;
-    fillSelect("f-topic", [...topics].sort(), cap);
-    fillSelect("f-place", [...places].sort(), (x) => x);
+    const byName = (a, b) => a.localeCompare(b);
+    fillSelect("f-topic", [...topics].sort(byName), (x) => x);
+    fillSelect("f-country", [...countries].sort(byName), (x) => x);
+    fillSelect("f-bank", [...banks].sort(byName), (x) => x);
     fillSelect("f-layer", Object.keys(LAYERS).filter((k) => layers.has(k)), (k) => LAYERS[k]);
     fillSelect("f-horizon", Object.keys(HORIZONS).filter((k) => horizons.has(k)), (k) => HORIZONS[k]);
   } catch (e) {
-    ["c-signals", "c-sources", "c-places", "c-topics"].forEach((id) => ($(id).textContent = "–"));
+    // filters stay at their defaults if the tags can't load
   }
 }
 
@@ -151,8 +163,8 @@ function render() {
     const tr = el("tr", { tabindex: "0", "data-id": r.id },
       el("td", { class: "desc" }, r.what || "", r.flag_count > 0 ? el("span", { class: "flagged", text: flaggedText(r.flag_count) }) : null),
       el("td", {}, chips(r.keywords)),
-      el("td", { text: (r.domains || []).map(cap).join(", ") }),
-      el("td", { text: (r.places || []).join(", ") }),
+      el("td", { text: (r.themes || []).join(", ") }),
+      el("td", { text: ((r.countries || []).length ? r.countries : r.regions || []).join(", ") }),
       el("td", { text: r.strength ? cap(r.strength) : "" }));
     tr.addEventListener("click", () => openPanel(r.id));
     tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPanel(r.id); } });
@@ -205,8 +217,10 @@ async function openPanel(id) {
     row("Layer", LAYERS[s.layer] || null);
     row("Horizon", HORIZONS[s.horizon] || null);
     row("Strength", s.strength ? cap(s.strength) : null);
+    row("Topics", (s.themes || []).join(", ") || null);
+    row("Countries", (s.countries || []).join(", ") || null);
+    row("Regions", (s.regions || []).join(", ") || null);
     row("Places", (s.places || []).join(", ") || null);
-    row("Topics", (s.domains || []).map(cap).join(", ") || null);
 
     const futuresBox = el("div", {}, el("p", { class: "muted", text: "Loading…" }));
     const similarBox = el("div", {}, el("p", { class: "muted", text: "Loading…" }));
@@ -499,7 +513,7 @@ function init() {
   document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   let t;
   $("f-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadSignals(true), 350); });
-  ["f-topic", "f-place", "f-layer", "f-horizon"].forEach((id) => $(id).addEventListener("change", () => loadSignals(true)));
+  ["f-topic", "f-country", "f-bank", "f-layer", "f-horizon"].forEach((id) => $(id).addEventListener("change", () => loadSignals(true)));
   $("f-clear").addEventListener("click", () => { $("filters").reset(); loadSignals(true); });
   $("load-more").addEventListener("click", () => loadSignals(false));
   $("p-close").addEventListener("click", closePanel);
