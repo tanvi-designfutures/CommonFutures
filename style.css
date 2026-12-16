@@ -43,7 +43,7 @@ nav a:hover { color: var(--ink); }
 .hero { padding: 3.5rem 0 2.5rem; }
 .hero h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0 0 .75rem; max-width: 22ch; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 60ch; margin: 0 0 1.75rem; }
-.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; max-width: 720px; margin-bottom: 1.75rem; }
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.75rem; }
 .counts div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; }
 .counts strong { display: block; font-size: 1.7rem; }
 .counts span { color: var(--muted); font-size: .85rem; }
@@ -62,11 +62,11 @@ section { padding: 2.5rem 0; }
 .contact-grid p { margin: 0 0 .8rem; color: var(--muted); }
 .why { padding: 1.25rem 0; }
 .why.open { padding: 2.5rem 0; }
-.why-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 900px; }
+.why-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .why-bar h2 { margin: 0; font-size: 1.25rem; }
 .why.open .why-bar h2 { font-size: 1.6rem; }
 .why-toggle { flex: none; padding: .45rem 1rem; font-size: .95rem; }
-.why-list { margin-top: 1.25rem; max-width: 900px; border-top: 1px solid var(--line); }
+.why-list { margin-top: 1.25rem; border-top: 1px solid var(--line); }
 .why-list article { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
 .why-list h3 { margin: 0; }
 .why-list p { margin: 0; color: var(--muted); max-width: 65ch; }
@@ -88,6 +88,14 @@ section { padding: 2.5rem 0; }
 /* On phones the dropdown filters fold behind a Filters button; on wider screens they sit in the row as before. */
 .filter-more { display: contents; }
 .filter-toggle { display: none; }
+/* Desktop: search and the four filters share one row in equal widths, with Clear as a quiet button at the end. */
+@media (min-width: 641px) {
+  .filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: .5rem; align-items: stretch; }
+  .filters label, .filters select, .filters .search input { width: 100%; max-width: none; }
+  .filters select { height: 100%; }
+  .filters .link { font: inherit; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); text-decoration: none; }
+  .filters .link:hover { color: var(--ink); border-color: var(--accent); }
+}
 @media (max-width: 640px) {
   .filters { flex-wrap: wrap; }
   .filters .search { flex: 1 1 0; min-width: 0; }
@@ -121,10 +129,10 @@ td.desc { min-width: 280px; }
 .empty { color: var(--muted); padding: 1.5rem 0; }
 
 .ai .wrap > p { max-width: 70ch; }
-.link-box { display: flex; align-items: center; gap: .5rem; max-width: 760px; margin: 1rem 0 1.5rem; padding: .35rem .35rem .35rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
+.link-box { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 1.5rem; padding: .35rem .35rem .35rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
 .link-box code { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: .92rem; }
 .link-box .btn { flex: none; padding: .5rem 1.2rem; }
-.prompt-cards { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; max-width: 760px; }
+.prompt-cards { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 .prompt-cards li { background: var(--accent-soft); border-radius: 14px; padding: 1rem 1.1rem; font-style: italic; line-height: 1.5; }
 .ai-note { color: var(--muted); font-size: .92rem; }
 @media (max-width: 760px) { .prompt-cards { grid-template-columns: 1fr; } }
