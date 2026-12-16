@@ -225,7 +225,8 @@ td.desc .flagged { display: block; margin-top: .3rem; }
 /* Contribute: the signal form on the left, two smaller cards on the right. */
 .contribute { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 .contribute .side { display: grid; gap: 1rem; }
-.contribute .verify-form { max-width: none; }
+.contribute .verify-form { max-width: none; margin-bottom: 0; }
+.contribute .form-note:empty { display: none; }
 .contribute .side .verify-form { margin-top: .4rem; }
 .form-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 @media (max-width: 760px) { .contribute { grid-template-columns: 1fr; } }
