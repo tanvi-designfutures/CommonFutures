@@ -611,6 +611,8 @@ function updateFilterCount() {
   b.classList.toggle("on", n > 0);
 }
 function setupFilterToggle() {
+  // The button ships hidden so it never shows without this script; the phone styles decide when it is visible.
+  $("f-toggle").hidden = false;
   $("f-toggle").addEventListener("click", () => {
     const open = $("filters").classList.toggle("open");
     $("f-toggle").setAttribute("aria-expanded", String(open));
