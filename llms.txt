@@ -1,0 +1,28 @@
+# CommonFutures
+
+> CommonFutures is an open, public repository of signals of change: early signs of how the world may be changing, gathered from people, from open signal banks and from an AI scanner. People contribute, validate and approve; AI structures, tags and connects. It is a non-profit, public commons, free to use and open to contributions from anyone.
+
+Everything below is read-only. Only approved signals are shared. No contributor contact details are shared.
+
+## What a signal holds
+
+- `title`, `what` (what is happening), `why` (why it matters for the future)
+- `source_url` and `added_by` (the credit: a person, "Anonymous", a signal bank, or "CommonFutures AI scanner")
+- `label`: Signal bank, AI, Independent (checked by a verifier) or Unverified (added by a person, not checked yet)
+- `strength`: weak, medium or strong. Weak signals are kept on purpose; they are early, not unimportant.
+- `themes` (topics), `countries`, `regions`, `horizon`, `keywords`
+- Possible futures that people have imagined for a signal
+
+A signal is not a prediction. Please cite CommonFutures and each signal's original source when you use one. Signals from signal banks keep their original credit and licence.
+
+## Ways to read the signals
+
+- [MCP connector](https://wohjvlttkqewdcfpztbx.supabase.co/functions/v1/mcp): add this address as a custom connector (Streamable HTTP, no sign-in). Tools: `search_signals` (query, optional topic, country, limit; word matches first, then signals close in meaning) and `get_signal` (id; includes possible futures).
+- [Daily file](https://tanvi-designfutures.github.io/CommonFutures/signals.json): all approved signals as one JSON file, refreshed once a day.
+- Read-only API: `https://wohjvlttkqewdcfpztbx.supabase.co/rest/v1/public_signals` with the header `apikey: sb_publishable_I6wV5Mvrq3qBRCYgTZOUMw_X-SK0pWa` (a public key that can only read). It follows PostgREST conventions, for example `?select=title,what,why,source_url,added_by&themes=cs.{"Jobs and the labour market"}&limit=20`. Possible futures are in `public_futures`.
+- Search by meaning: `https://wohjvlttkqewdcfpztbx.supabase.co/functions/v1/search-signals?q=your+question` returns the ids of approved signals closest in meaning.
+
+## More
+
+- [CommonFutures website](https://tanvi-designfutures.github.io/CommonFutures/): browse, search and filter the signals, add a signal, or imagine a possible future.
+- Contact: commonfuturesinfo@gmail.com

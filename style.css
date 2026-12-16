@@ -234,3 +234,4 @@ td.desc .flagged { display: block; margin-top: .3rem; }
 .tag.unverified { border-style: dashed; }
 td.desc .tag { display: inline-block; margin-top: .35rem; }
 .card-top { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.ai h3 { margin-top: 2rem; }

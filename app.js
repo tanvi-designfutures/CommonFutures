@@ -22,7 +22,7 @@ const KINDS = { grows: "Grows", collides: "Collides", reverses: "Reverses", wild
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const $ = (id) => document.getElementById(id);
-const state = { view: "gallery", rows: [], total: 0, offset: 0, loading: false, request: 0, openId: null };
+const state = { view: "gallery", rows: [], total: 0, offset: 0, loading: false, request: 0, openId: null, search: null };
 
 // ---------- data ----------
 async function api(path, opts = {}) {
@@ -37,39 +37,94 @@ async function api(path, opts = {}) {
 const arrLit = (v) => `{"${String(v).replace(/["\\]/g, "\\$&")}"}`;
 const cleanTerm = (q) => q.replace(/[,()*:"\\%{}]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
-function listQuery(offset) {
-  const p = new URLSearchParams();
-  p.set("select", "id,what,keywords,themes,countries,regions,strength,flag_count,label");
-  p.set("order", "created_at.desc");
-  p.set("limit", CONFIG.pageSize);
-  p.set("offset", offset);
+const LIST_FIELDS = "id,what,keywords,themes,countries,regions,strength,flag_count,label";
+// Search by meaning: a small read-only function turns the typed words into a fingerprint and
+// returns the approved signals closest in meaning. Exact word matches always come first.
+const MEANING_URL = "https://wohjvlttkqewdcfpztbx.supabase.co/functions/v1/search-signals";
+
+function filterParams(p) {
   const topic = $("f-topic").value, country = $("f-country").value, bank = $("f-bank").value, horizon = $("f-horizon").value;
   if (topic) p.set("themes", `cs.${arrLit(topic)}`);
   if (country) p.set("countries", `cs.${arrLit(country)}`);
   if (bank) p.set("added_by", `eq.${bank}`);
   if (horizon) p.set("horizon", `eq.${horizon}`);
-  const q = cleanTerm($("f-q").value);
-  if (q) {
-    const like = `*${q}*`;
-    const parts = [`title.ilike.${like}`, `what.ilike.${like}`, `why.ilike.${like}`];
-    if (!q.includes(" ")) parts.push(`keywords.cs.{${q}}`);
-    p.set("or", `(${parts.join(",")})`);
+  return p;
+}
+const asPath = (p) => `public_signals?${p.toString().replace(/\+/g, "%20")}`;
+
+function listQuery(offset) {
+  const p = new URLSearchParams();
+  p.set("select", LIST_FIELDS);
+  p.set("order", "created_at.desc");
+  p.set("limit", CONFIG.pageSize);
+  p.set("offset", offset);
+  return asPath(filterParams(p));
+}
+
+// Signals whose title, text or keywords contain the typed words.
+function wordQuery(q) {
+  const p = new URLSearchParams();
+  p.set("select", LIST_FIELDS);
+  p.set("order", "created_at.desc");
+  p.set("limit", 300);
+  const like = `*${q}*`;
+  const parts = [`title.ilike.${like}`, `what.ilike.${like}`, `why.ilike.${like}`];
+  if (!q.includes(" ")) parts.push(`keywords.cs.{${q}}`);
+  p.set("or", `(${parts.join(",")})`);
+  return asPath(filterParams(p));
+}
+
+// Signals close in meaning to the typed words, with the same filters, closest first.
+async function meaningMatches(q) {
+  try {
+    const res = await fetch(`${MEANING_URL}?q=${encodeURIComponent(q)}`);
+    if (!res.ok) return [];
+    const { matches } = await res.json();
+    const ids = (matches || []).map((m) => m.id).filter((id) => UUID.test(id));
+    if (!ids.length) return [];
+    const p = new URLSearchParams();
+    p.set("select", LIST_FIELDS);
+    p.set("id", `in.(${ids.join(",")})`);
+    const { data } = await api(asPath(filterParams(p)));
+    const rank = new Map(ids.map((id, i) => [id, i]));
+    return data.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+  } catch (e) {
+    return []; // word matches still show if this part can't run
   }
-  return `public_signals?${p.toString().replace(/\+/g, "%20")}`;
+}
+
+async function searchSignals(q) {
+  const [words, meaning] = await Promise.all([api(wordQuery(q)).then((r) => r.data), meaningMatches(q)]);
+  const seen = new Set(words.map((r) => r.id));
+  const close = meaning.filter((r) => !seen.has(r.id));
+  return { all: words.concat(close), wordCount: words.length, meaningCount: close.length };
 }
 
 async function loadSignals(reset) {
   const my = ++state.request;
-  if (reset) { state.offset = 0; state.rows = []; }
+  if (reset) { state.offset = 0; state.rows = []; state.search = null; }
   state.loading = true;
   $("load-more").disabled = true;
   if (reset) $("result-line").textContent = "Loading signals…";
   try {
-    const { data, range } = await api(listQuery(state.offset), { headers: { Prefer: "count=exact" } });
-    if (my !== state.request) return; // a newer search has started
-    state.total = range ? Number(range.split("/")[1]) || 0 : data.length;
-    state.rows = state.rows.concat(data);
-    state.offset += data.length;
+    const q = cleanTerm($("f-q").value);
+    if (q) {
+      // A search gathers all its matches once, then shows them a page at a time.
+      if (reset) {
+        const found = await searchSignals(q);
+        if (my !== state.request) return; // a newer search has started
+        state.search = found;
+        state.total = found.all.length;
+      }
+      state.rows = state.search.all.slice(0, state.rows.length + CONFIG.pageSize);
+      state.offset = state.rows.length;
+    } else {
+      const { data, range } = await api(listQuery(state.offset), { headers: { Prefer: "count=exact" } });
+      if (my !== state.request) return; // a newer search has started
+      state.total = range ? Number(range.split("/")[1]) || 0 : data.length;
+      state.rows = state.rows.concat(data);
+      state.offset += data.length;
+    }
     render();
   } catch (e) {
     if (my === state.request) $("result-line").textContent = "Signals couldn't load just now. Please try again later.";
@@ -146,9 +201,16 @@ function render() {
   gallery.replaceChildren();
   body.replaceChildren();
   const shown = state.rows.length;
-  $("result-line").textContent = state.total
+  let line = state.total
     ? `Showing ${shown} of ${state.total} signal${state.total === 1 ? "" : "s"}`
     : "No signals match. Try other words or clear the filters.";
+  const sr = state.search;
+  if (sr && sr.meaningCount) {
+    line += sr.wordCount
+      ? `. ${sr.wordCount} use your words; the rest are close in meaning.`
+      : ". None use your exact words; these are close in meaning.";
+  }
+  $("result-line").textContent = line;
   for (const r of state.rows) {
     const card = el("button", { type: "button", class: "card", "data-id": r.id }, tagEl(r.label), chips(r.keywords), el("p", { text: r.what || "" }),
       r.strength ? el("span", { class: "strength", text: `Strength: ${cap(r.strength)}` }) : null,
@@ -462,9 +524,10 @@ function setupLinks() {
   if (CONFIG.contactEmail) $("mail").href = `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent("CommonFutures")}`;
 }
 
-async function copyPrompt() {
-  const text = $("ai-link").textContent.trim();
-  const btn = $("ai-copy");
+// Copy buttons for the signals file link and the connector address.
+async function copyText(codeId, btnId) {
+  const text = $(codeId).textContent.trim();
+  const btn = $(btnId);
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
   catch { window.prompt("Copy this link:", text); }
   setTimeout(() => (btn.textContent = "Copy"), 1800);
@@ -651,7 +714,8 @@ function init() {
   $("p-close").addEventListener("click", closePanel);
   $("scrim").addEventListener("click", closePanel);
   $("p-copy").addEventListener("click", copyLink);
-  $("ai-copy").addEventListener("click", copyPrompt);
+  $("ai-copy").addEventListener("click", () => copyText("ai-link", "ai-copy"));
+  $("mcp-copy").addEventListener("click", () => copyText("mcp-link", "mcp-copy"));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openId) closePanel(); });
 
   loadFacets();
