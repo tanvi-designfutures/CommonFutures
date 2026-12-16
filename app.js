@@ -451,7 +451,7 @@ async function copyLink() {
 // ---------- page setup ----------
 function setupLinks() {
   for (const id of ["add-signal", "add-signal-2"]) {
-    if (CONFIG.botUrl) { $(id).href = CONFIG.botUrl; $(id).target = "_blank"; $(id).rel = "noopener"; }
+    if (CONFIG.botUrl && $(id)) { $(id).href = CONFIG.botUrl; $(id).target = "_blank"; $(id).rel = "noopener"; }
   }
   if (CONFIG.contactEmail) $("mail").href = `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent("CommonFutures")}`;
 }
@@ -462,6 +462,31 @@ async function copyPrompt() {
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
   catch { window.prompt("Copy this link:", text); }
   setTimeout(() => (btn.textContent = "Copy"), 1800);
+}
+
+// ---------- phone menu and About toggle ----------
+function setupMenu() {
+  const btn = $("menu-btn"), top = btn.closest(".top");
+  const set = (open) => { top.classList.toggle("menu-open", open); btn.setAttribute("aria-expanded", String(open)); };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  $("main-nav").addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("click", (e) => { if (!top.contains(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) { set(false); btn.focus(); } });
+}
+
+function setAbout(open) {
+  const btn = $("why-toggle");
+  $("why-body").hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  btn.textContent = open ? "Read less" : "Read more";
+  $("why").classList.toggle("open", open);
+}
+function setupAbout() {
+  $("why-toggle").addEventListener("click", () => setAbout($("why-toggle").getAttribute("aria-expanded") !== "true"));
+  // Any link to #why (the nav's About link included) opens the section.
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href="#why"]')) setAbout(true); });
+  window.addEventListener("hashchange", () => { if (location.hash === "#why") setAbout(true); });
+  if (location.hash === "#why") { setAbout(true); $("why").scrollIntoView(); }
 }
 
 // ---------- signal verifier sign-up ----------
@@ -500,6 +525,8 @@ function setupVerifyForm() {
 
 function init() {
   setupLinks();
+  setupMenu();
+  setupAbout();
   setupVerifyForm();
   document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   let t;

@@ -13,7 +13,8 @@
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="./">CommonFutures</a>
-      <nav aria-label="Main">
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav aria-label="Main" id="main-nav">
         <a href="#why">About</a>
         <a href="#signals">Signals</a>
         <a href="#ai">Ask an AI</a>
@@ -36,16 +37,20 @@
           <div><strong id="c-people">–</strong><span>contributors</span></div>
         </div>
         <div class="cta">
-          <a class="btn primary" id="add-signal" href="#contact">Add a signal</a>
-          <a class="btn" href="#signals">Browse signals</a>
+          <a class="btn primary" href="#signals">Browse signals</a>
+          <a class="btn" href="#ai">Ask an AI</a>
+          <a class="btn" href="#contact">Add a signal</a>
         </div>
       </div>
     </section>
 
     <section id="why" class="why">
       <div class="wrap">
-        <h2>About CommonFutures</h2>
-        <div class="why-list">
+        <div class="why-bar">
+          <h2>About CommonFutures</h2>
+          <button type="button" class="btn why-toggle" id="why-toggle" aria-expanded="false" aria-controls="why-body">Read more</button>
+        </div>
+        <div class="why-list" id="why-body" hidden>
           <article>
             <h3>What</h3>
             <p>CommonFutures is an open, public repository of signals of change, built through human and AI collaboration.</p>
