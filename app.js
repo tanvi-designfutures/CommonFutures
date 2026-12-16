@@ -608,8 +608,10 @@ function setupSignalForm() {
         tell(el("span", {}, "Thank you. Your signal is now live, marked Unverified until a verifier checks it. ", see));
         loadSignals(true);
         loadCounts();
-      } else {
+      } else if (out?.lane === "waits_for_you") {
         tell("Thank you. Your signal can't be shown yet because it has words we don't publish. Our team will look at it.");
+      } else {
+        tell("Thank you. We'll do a quick check, and your signal will appear on CommonFutures within a day, marked Unverified until a verifier checks it.");
       }
     } catch { fail(); } finally { btn.disabled = false; }
   });
