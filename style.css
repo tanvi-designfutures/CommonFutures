@@ -82,8 +82,8 @@ section { padding: 2.5rem 0; }
 
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0 .5rem; }
 .filters input, .filters select { font: inherit; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
-.filters .search { flex: 1 1 240px; }
-.filters select { max-width: 16rem; }
+.filters .search { flex: 1 1 200px; }
+.filters select { max-width: 13rem; }
 .filters .search input { width: 100%; }
 /* On phones the dropdown filters fold behind a Filters button; on wider screens they sit in the row as before. */
 .filter-more { display: contents; }
