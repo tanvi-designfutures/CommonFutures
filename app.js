@@ -39,7 +39,7 @@ const cleanTerm = (q) => q.replace(/[,()*:"\\%{}]/g, " ").replace(/\s+/g, " ").t
 
 function listQuery(offset) {
   const p = new URLSearchParams();
-  p.set("select", "id,what,keywords,themes,countries,regions,strength,flag_count");
+  p.set("select", "id,what,keywords,themes,countries,regions,strength,flag_count,label");
   p.set("order", "created_at.desc");
   p.set("limit", CONFIG.pageSize);
   p.set("offset", offset);
@@ -130,6 +130,11 @@ function el(tag, attrs = {}, ...kids) {
   for (const kid of kids) if (kid != null) n.append(kid);
   return n;
 }
+// One label per signal: AI, Signal bank, Unverified (added by a person, not checked yet) or Independent (checked).
+function tagEl(label) {
+  if (!label) return null;
+  return el("span", { class: `tag${label === "Unverified" ? " unverified" : ""}`, text: label });
+}
 function chips(list) {
   const ul = el("ul", { class: "chips" });
   (list || []).forEach((x) => ul.append(el("li", { text: x })));
@@ -145,14 +150,14 @@ function render() {
     ? `Showing ${shown} of ${state.total} signal${state.total === 1 ? "" : "s"}`
     : "No signals match. Try other words or clear the filters.";
   for (const r of state.rows) {
-    const card = el("button", { type: "button", class: "card", "data-id": r.id }, chips(r.keywords), el("p", { text: r.what || "" }),
+    const card = el("button", { type: "button", class: "card", "data-id": r.id }, tagEl(r.label), chips(r.keywords), el("p", { text: r.what || "" }),
       r.strength ? el("span", { class: "strength", text: `Strength: ${cap(r.strength)}` }) : null,
       r.flag_count > 0 ? el("span", { class: "flagged", text: flaggedText(r.flag_count) }) : null);
     card.addEventListener("click", () => openPanel(r.id));
     gallery.append(card);
 
     const tr = el("tr", { tabindex: "0", "data-id": r.id },
-      el("td", { class: "desc" }, r.what || "", r.flag_count > 0 ? el("span", { class: "flagged", text: flaggedText(r.flag_count) }) : null),
+      el("td", { class: "desc" }, r.what || "", el("br"), tagEl(r.label), r.flag_count > 0 ? el("span", { class: "flagged", text: flaggedText(r.flag_count) }) : null),
       el("td", {}, chips(r.keywords)),
       el("td", { text: (r.themes || []).join(", ") }),
       el("td", { text: ((r.countries || []).length ? r.countries : r.regions || []).join(", ") }),
@@ -203,6 +208,7 @@ async function openPanel(id) {
     const meta = el("dl", { class: "meta" });
     const row = (k, v) => { if (v) meta.append(el("dt", { text: k }), el("dd", {}, v)); };
     row("Source", src ? el("a", { href: src, target: "_blank", rel: "noopener noreferrer", text: new URL(src).hostname }) : null);
+    row("Label", tagEl(s.label));
     row("Added by", s.added_by || "Anonymous");
     row("Added on", s.created_at ? new Date(s.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : null);
     row("Horizon", HORIZONS[s.horizon] || null);
@@ -523,8 +529,82 @@ function setupVerifyForm() {
   });
 }
 
+// ---------- add a signal ----------
+// Adds a signal through the add_signal function in Supabase. It goes public at once, marked Unverified,
+// unless the database's word check holds it back as obscene or hateful. The email is stored privately.
+const SIGNAL_ERRORS = {
+  what_too_short: "Please say a little more about what's happening.",
+  what_too_long: "Please keep what's happening under 1,000 characters.",
+  why_too_short: "Please say a little more about why it matters.",
+  why_too_long: "Please keep why it matters under 1,000 characters.",
+  name_too_long: "Please keep your name under 80 characters.",
+  note_too_long: "Please keep the note on where it came from under 500 characters.",
+  bad_email: "Please enter a valid email address.",
+  bad_link: "Please enter a full link that starts with https://",
+  no_source: "Please add a link, or choose that you saw or heard it yourself.",
+  duplicate: "This signal is already in the library. Thank you!",
+  too_many: "You've added several signals in the last hour. Please try again a little later.",
+  busy: "Many signals were added just now. Please try again in a while.",
+};
+function setupSignalForm() {
+  const form = $("signal-form");
+  if (!form) return;
+  const note = $("signal-note"), btn = $("signal-submit");
+  const tell = (msg, err) => { note.replaceChildren(msg); note.classList.toggle("err", !!err); };
+  const pickSource = () => {
+    const own = form.querySelector('input[name="source_kind"]:checked')?.value === "own";
+    $("sf-link-row").hidden = own;
+    $("sf-note-row").hidden = !own;
+  };
+  form.querySelectorAll('input[name="source_kind"]').forEach((r) => r.addEventListener("change", pickSource));
+  pickSource();
+  const fail = () => tell(`Sorry, your signal could not be added. Please try again, or write to ${CONFIG.contactEmail}.`, true);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const val = (k) => String(f.get(k) || "").trim();
+    // Bots fill the hidden field; people never see it. Pretend it worked and send nothing.
+    if (val("website")) { form.reset(); pickSource(); tell("Thank you. Your signal is added."); return; }
+    const own = val("source_kind") === "own";
+    const body = {
+      what: val("what"), why: val("why"),
+      source_url: own ? null : val("source_url") || null,
+      own_observation: own,
+      source_note: own ? val("source_note") || null : null,
+      email: val("email"), name: val("name") || null,
+    };
+    if (body.what.length < 5) { tell(SIGNAL_ERRORS.what_too_short, true); return; }
+    if (body.why.length < 5) { tell(SIGNAL_ERRORS.why_too_short, true); return; }
+    if (!own && !body.source_url) { tell(SIGNAL_ERRORS.no_source, true); return; }
+    if (!own && !safeUrl(body.source_url)) { tell(SIGNAL_ERRORS.bad_link, true); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) { tell(SIGNAL_ERRORS.bad_email, true); return; }
+    btn.disabled = true; tell("Adding…");
+    try {
+      const res = await fetch(`${CONFIG.api}/rpc/add_signal`, {
+        method: "POST",
+        headers: { apikey: CONFIG.key, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) { const known = SIGNAL_ERRORS[out?.message]; known ? tell(known, true) : fail(); return; }
+      form.reset(); pickSource();
+      if (out?.status === "approved" && UUID.test(out?.id || "")) {
+        const see = el("a", { href: `?signal=${out.id}`, text: "See your signal" });
+        see.addEventListener("click", (ev) => { ev.preventDefault(); openPanel(out.id); });
+        tell(el("span", {}, "Thank you. Your signal is now live, marked Unverified until a verifier checks it. ", see));
+        loadSignals(true);
+        loadCounts();
+      } else {
+        tell("Thank you. Your signal can't be shown yet because it has words we don't publish. Our team will look at it.");
+      }
+    } catch { fail(); } finally { btn.disabled = false; }
+  });
+}
+
 function init() {
   setupLinks();
+  setupSignalForm();
   setupMenu();
   setupAbout();
   setupVerifyForm();

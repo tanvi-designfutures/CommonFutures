@@ -18,7 +18,7 @@ jobs:
           python3 - <<'PY'
           import json, datetime, urllib.request, os
           url = ("https://wohjvlttkqewdcfpztbx.supabase.co/rest/v1/public_signals"
-                 "?select=title,what,why,source_url,added_by,themes,countries,layer,strength"
+                 "?select=title,what,why,source_url,added_by,label,themes,countries,layer,strength"
                  "&order=created_at.desc")
           key = "sb_publishable_I6wV5Mvrq3qBRCYgTZOUMw_X-SK0pWa"
           req = urllib.request.Request(url, headers={"apikey": key, "Accept": "application/json"})

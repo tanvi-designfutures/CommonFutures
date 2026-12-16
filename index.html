@@ -140,10 +140,41 @@
       <div class="wrap">
         <h2>Add a signal</h2>
         <div class="contact-grid">
-          <article>
+          <article class="add-box">
             <h3>Add a signal</h3>
-            <p>Share something you've seen, read or heard that hints at change. It takes three short questions on Telegram.</p>
-            <a class="btn primary" id="add-signal-2" href="#contact">Add a signal on Telegram</a>
+            <p>Share something you've seen, read or heard that hints at change. A signal is one real thing happening now, small or early, that points to something bigger.</p>
+            <form id="signal-form" class="verify-form signal-form" novalidate>
+              <label>What's happening that feels new or surprising?
+                <textarea name="what" rows="4" maxlength="1000" required placeholder="Shops near me have started taking payment by face scan."></textarea>
+              </label>
+              <label>Why is this important to watch?
+                <textarea name="why" rows="3" maxlength="1000" required></textarea>
+              </label>
+              <fieldset class="source-pick">
+                <legend>Where did this come from?</legend>
+                <label class="check"><input type="radio" name="source_kind" value="link" checked> I have a link (a news story, a report, a post)</label>
+                <label class="check"><input type="radio" name="source_kind" value="own"> I saw or heard it myself</label>
+              </fieldset>
+              <label id="sf-link-row">Link
+                <input type="url" name="source_url" maxlength="1000" placeholder="https://">
+              </label>
+              <label id="sf-note-row" hidden>Where or how did you notice it? <span class="opt">(optional)</span>
+                <input type="text" name="source_note" maxlength="500">
+              </label>
+              <label>Your email
+                <input type="email" name="email" required maxlength="254" autocomplete="email">
+              </label>
+              <label>Your name <span class="opt">(optional, leave empty to show as Anonymous)</span>
+                <input type="text" name="name" maxlength="80" autocomplete="name">
+              </label>
+              <div class="hp" aria-hidden="true">
+                <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+              </div>
+              <p class="consent">Your email stays private and is never shown. Your signal appears on CommonFutures straight away, marked Unverified until a verifier checks it.</p>
+              <button type="submit" class="btn primary" id="signal-submit">Add signal</button>
+              <p class="form-note" id="signal-note" role="status" aria-live="polite"></p>
+            </form>
+            <p class="alt">Prefer Telegram? <a id="add-signal-2" href="#contact">Add a signal on Telegram</a></p>
           </article>
           <article>
             <h3>Share your signal bank</h3>

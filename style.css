@@ -192,3 +192,16 @@ td.desc .flagged { display: block; margin-top: .3rem; }
 .future-add { margin-top: .8rem; display: grid; gap: .6rem; justify-items: start; }
 .future-add .future-form { margin-top: 0; justify-self: stretch; }
 .future-add > p.muted:empty { display: none; }
+
+/* Add a signal form and signal labels */
+.contact-grid .add-box { grid-column: 1 / -1; }
+.signal-form { margin-bottom: .8rem; }
+.signal-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.signal-form legend { font-weight: 600; font-size: .95rem; margin-bottom: .3rem; padding: 0; }
+.signal-form label.check { display: flex; gap: .45rem; align-items: baseline; font-weight: 400; }
+.signal-form textarea { resize: vertical; }
+.contact-grid .alt { margin: 0; }
+.tag { align-self: flex-start; display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .02em; border: 1px solid var(--line); border-radius: 999px; padding: .05rem .55rem; color: var(--muted); background: var(--bg); }
+.tag.unverified { border-style: dashed; }
+td.desc .tag { display: inline-block; margin-top: .35rem; }
+.card-top { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
