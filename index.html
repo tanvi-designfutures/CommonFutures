@@ -98,11 +98,14 @@
             <span class="sr">Search signals</span>
             <input type="search" id="f-q" placeholder="Search signals" autocomplete="off">
           </label>
+          <button type="button" class="filter-toggle" id="f-toggle" aria-expanded="false" aria-controls="filter-more">Filters</button>
+          <div class="filter-more" id="filter-more">
           <label><span class="sr">Topic</span><select id="f-topic"><option value="">All topics</option></select></label>
           <label><span class="sr">Country</span><select id="f-country"><option value="">All countries</option></select></label>
           <label><span class="sr">Signal bank</span><select id="f-bank"><option value="">All signal banks</option></select></label>
           <label><span class="sr">Horizon</span><select id="f-horizon"><option value="">All horizons</option></select></label>
           <button type="button" class="link" id="f-clear">Clear</button>
+          </div>
         </form>
 
         <p class="result-line" id="result-line" aria-live="polite"></p>

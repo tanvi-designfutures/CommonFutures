@@ -602,6 +602,21 @@ function setupSignalForm() {
   });
 }
 
+// Phones: the dropdown filters sit behind a Filters button that shows how many are on.
+const FILTER_IDS = ["f-topic", "f-country", "f-bank", "f-horizon"];
+function updateFilterCount() {
+  const n = FILTER_IDS.filter((id) => $(id).value).length;
+  const b = $("f-toggle");
+  b.textContent = n ? `Filters (${n})` : "Filters";
+  b.classList.toggle("on", n > 0);
+}
+function setupFilterToggle() {
+  $("f-toggle").addEventListener("click", () => {
+    const open = $("filters").classList.toggle("open");
+    $("f-toggle").setAttribute("aria-expanded", String(open));
+  });
+}
+
 function init() {
   setupLinks();
   setupSignalForm();
@@ -611,8 +626,9 @@ function init() {
   document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   let t;
   $("f-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadSignals(true), 350); });
-  ["f-topic", "f-country", "f-bank", "f-horizon"].forEach((id) => $(id).addEventListener("change", () => loadSignals(true)));
-  $("f-clear").addEventListener("click", () => { $("filters").reset(); loadSignals(true); });
+  setupFilterToggle();
+  FILTER_IDS.forEach((id) => $(id).addEventListener("change", () => { updateFilterCount(); loadSignals(true); }));
+  $("f-clear").addEventListener("click", () => { $("filters").reset(); updateFilterCount(); loadSignals(true); });
   $("load-more").addEventListener("click", () => loadSignals(false));
   $("p-close").addEventListener("click", closePanel);
   $("scrim").addEventListener("click", closePanel);
