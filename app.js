@@ -495,6 +495,19 @@ function setupAbout() {
   if (location.hash === "#why") { setAbout(true); $("why").scrollIntoView(); }
 }
 
+// ---------- verifier card: the button opens the sign-up form in place ----------
+function openVerify() {
+  $("verify-form").hidden = false;
+  $("verify-open").hidden = true;
+  $("verify-open").setAttribute("aria-expanded", "true");
+}
+function setupVerifyCard() {
+  $("verify-open").addEventListener("click", () => { openVerify(); $("verify-form").querySelector("input").focus(); });
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href="#verify"]')) openVerify(); });
+  window.addEventListener("hashchange", () => { if (location.hash === "#verify") openVerify(); });
+  if (location.hash === "#verify") { openVerify(); $("verify").scrollIntoView(); }
+}
+
 // ---------- signal verifier sign-up ----------
 // Adds a private row to verifier_applications. The public key can add rows but never read them.
 const LINKEDIN = /^(https?:\/\/)?([a-z0-9-]+\.)?linkedin\.com\//i;
@@ -625,6 +638,7 @@ function init() {
   setupMenu();
   setupAbout();
   setupVerifyForm();
+  setupVerifyCard();
   document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   let t;
   $("f-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadSignals(true), 350); });

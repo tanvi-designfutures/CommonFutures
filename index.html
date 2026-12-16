@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CommonFutures: an open library of signals of change</title>
   <meta name="description" content="CommonFutures is an open, shared library of signals of change from around the world. Browse approved signals, see possible futures, and add your own.">
-  <link rel="stylesheet" href="style.css?v=20261216e">
+  <link rel="stylesheet" href="style.css?v=20261216f">
 </head>
 <body>
   <a class="skip" href="#signals">Skip to signals</a>
@@ -141,8 +141,8 @@
 
     <section id="contact" class="contact">
       <div class="wrap">
-        <h2>Add a signal</h2>
-        <div class="contact-grid">
+        <h2>Contribute</h2>
+        <div class="contact-grid contribute">
           <article class="add-box">
             <h3>Add a signal</h3>
             <p>Share something you've seen, read or heard that hints at change. A signal is one real thing happening now, small or early, that points to something bigger.</p>
@@ -174,44 +174,46 @@
                 <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
               </div>
               <p class="consent">Your email stays private and is never shown. Your signal appears on CommonFutures straight away, marked Unverified until a verifier checks it.</p>
-              <button type="submit" class="btn primary" id="signal-submit">Add signal</button>
+              <div class="form-actions">
+                <button type="submit" class="btn primary" id="signal-submit">Add signal</button>
+                <a class="btn" id="add-signal-2" href="#contact">Add on Telegram</a>
+              </div>
               <p class="form-note" id="signal-note" role="status" aria-live="polite"></p>
             </form>
-            <p class="alt">Prefer Telegram? <a id="add-signal-2" href="#contact">Add a signal on Telegram</a></p>
           </article>
-          <article>
-            <h3>Share your signal bank</h3>
-            <p>Run a signal bank or a horizon scan? We'd love to include it, with full credit to you. Write to us and we'll talk about how.</p>
-            <a class="btn" id="mail" href="#contact">Email us</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="verify" class="verify">
-      <div class="wrap">
-        <h2>Become a signal verifier</h2>
-        <p class="intro">Verifiers read new signals and decide which ones join the library. If you would like to help, tell us a little about yourself.</p>
-        <form id="verify-form" class="verify-form" novalidate>
-          <label>Name <span class="opt">(optional)</span>
-            <input type="text" name="name" maxlength="120" autocomplete="name">
-          </label>
-          <label>Email
-            <input type="email" name="email" required maxlength="254" autocomplete="email">
-          </label>
-          <label>LinkedIn profile
-            <input type="url" name="linkedin_url" required maxlength="300" placeholder="https://www.linkedin.com/in/your-name" autocomplete="url">
-          </label>
-          <label>Why are you interested? <span class="opt">(optional)</span>
-            <textarea name="why_interested" rows="4" maxlength="2000"></textarea>
-          </label>
-          <div class="hp" aria-hidden="true">
-            <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          <div class="side">
+            <article>
+              <h3>Share your signal bank</h3>
+              <p>Run a signal bank or a horizon scan? We'd love to include it, with full credit to you. Write to us and we'll talk about how.</p>
+              <a class="btn" id="mail" href="#contact">Email us</a>
+            </article>
+            <article id="verify" class="verify-card">
+              <h3>Become a signal verifier</h3>
+              <p>Verifiers read new signals and decide which ones join the library. If you would like to help, tell us a little about yourself.</p>
+              <button type="button" class="btn" id="verify-open" aria-expanded="false" aria-controls="verify-form">Become a verifier</button>
+              <form id="verify-form" class="verify-form" novalidate hidden>
+                <label>Name <span class="opt">(optional)</span>
+                  <input type="text" name="name" maxlength="120" autocomplete="name">
+                </label>
+                <label>Email
+                  <input type="email" name="email" required maxlength="254" autocomplete="email">
+                </label>
+                <label>LinkedIn profile
+                  <input type="url" name="linkedin_url" required maxlength="300" placeholder="https://www.linkedin.com/in/your-name" autocomplete="url">
+                </label>
+                <label>Why are you interested? <span class="opt">(optional)</span>
+                  <textarea name="why_interested" rows="4" maxlength="2000"></textarea>
+                </label>
+                <div class="hp" aria-hidden="true">
+                  <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                </div>
+                <p class="consent">We use your details only to review your application and give you access. Only the CommonFutures team sees them.</p>
+                <button type="submit" class="btn primary" id="verify-submit">Apply</button>
+                <p class="form-note" id="verify-note" role="status" aria-live="polite"></p>
+              </form>
+            </article>
           </div>
-          <p class="consent">We use your details only to review your application and give you access. Only the CommonFutures team sees them.</p>
-          <button type="submit" class="btn primary" id="verify-submit">Apply</button>
-          <p class="form-note" id="verify-note" role="status" aria-live="polite"></p>
-        </form>
+        </div>
       </div>
     </section>
   </main>
@@ -229,6 +231,6 @@
   </aside>
   <div id="scrim" class="scrim" hidden></div>
 
-  <script src="app.js?v=20261216e"></script>
+  <script src="app.js?v=20261216f"></script>
 </body>
 </html>
