@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CommonFutures: an open library of signals of change</title>
   <meta name="description" content="CommonFutures is an open, shared library of signals of change from around the world. Browse approved signals, see possible futures, and add your own.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261216b">
 </head>
 <body>
   <a class="skip" href="#signals">Skip to signals</a>
@@ -98,7 +98,7 @@
             <span class="sr">Search signals</span>
             <input type="search" id="f-q" placeholder="Search signals" autocomplete="off">
           </label>
-          <button type="button" class="filter-toggle" id="f-toggle" aria-expanded="false" aria-controls="filter-more">Filters</button>
+          <button type="button" class="filter-toggle" id="f-toggle" hidden aria-expanded="false" aria-controls="filter-more">Filters</button>
           <div class="filter-more" id="filter-more">
           <label><span class="sr">Topic</span><select id="f-topic"><option value="">All topics</option></select></label>
           <label><span class="sr">Country</span><select id="f-country"><option value="">All countries</option></select></label>
@@ -229,6 +229,6 @@
   </aside>
   <div id="scrim" class="scrim" hidden></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261216b"></script>
 </body>
 </html>

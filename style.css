@@ -87,14 +87,14 @@ section { padding: 2.5rem 0; }
 .filters .search input { width: 100%; }
 /* On phones the dropdown filters fold behind a Filters button; on wider screens they sit in the row as before. */
 .filter-more { display: contents; }
-.filter-toggle { display: none; font: inherit; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; }
-.filter-toggle::after { content: " \25BE"; }
-.filters.open .filter-toggle::after { content: " \25B4"; }
-.filter-toggle.on { border-color: var(--accent); color: var(--accent); }
+.filter-toggle { display: none; }
 @media (max-width: 640px) {
   .filters { flex-wrap: wrap; }
   .filters .search { flex: 1 1 0; min-width: 0; }
-  .filter-toggle { display: inline-block; flex: none; }
+  .filter-toggle { display: inline-block; flex: none; font: inherit; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; -webkit-appearance: none; appearance: none; }
+  .filter-toggle::after { content: " \25BE"; }
+  .filters.open .filter-toggle::after { content: " \25B4"; }
+  .filter-toggle.on { border-color: var(--accent); color: var(--accent); }
   .filter-more { display: none; flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: .5rem; }
   .filters.open .filter-more { display: flex; }
   .filter-more label, .filter-more select { width: 100%; max-width: none; }
