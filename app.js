@@ -11,12 +11,6 @@ const CONFIG = {
   pageSize: 20,
 };
 
-const LAYERS = {
-  fact_about_now: "Fact about now",
-  signal_of_change: "Signal of change",
-  trend: "Trend",
-  forecast: "Forecast",
-};
 const HORIZONS = {
   this_year: "This year",
   "2_5_years": "2–5 years",
@@ -49,11 +43,10 @@ function listQuery(offset) {
   p.set("order", "created_at.desc");
   p.set("limit", CONFIG.pageSize);
   p.set("offset", offset);
-  const topic = $("f-topic").value, country = $("f-country").value, bank = $("f-bank").value, layer = $("f-layer").value, horizon = $("f-horizon").value;
+  const topic = $("f-topic").value, country = $("f-country").value, bank = $("f-bank").value, horizon = $("f-horizon").value;
   if (topic) p.set("themes", `cs.${arrLit(topic)}`);
   if (country) p.set("countries", `cs.${arrLit(country)}`);
   if (bank) p.set("added_by", `eq.${bank}`);
-  if (layer) p.set("layer", `eq.${layer}`);
   if (horizon) p.set("horizon", `eq.${horizon}`);
   const q = cleanTerm($("f-q").value);
   if (q) {
@@ -101,20 +94,18 @@ async function loadCounts() {
 async function loadFacets() {
   loadCounts();
   try {
-    const { data } = await api("public_signals?select=themes,countries,added_by,source_group,layer,horizon");
-    const countries = new Set(), topics = new Set(), banks = new Set(), layers = new Set(), horizons = new Set();
+    const { data } = await api("public_signals?select=themes,countries,added_by,source_group,horizon");
+    const countries = new Set(), topics = new Set(), banks = new Set(), horizons = new Set();
     for (const r of data) {
       (r.countries || []).forEach((x) => x && countries.add(x));
       (r.themes || []).forEach((x) => x && topics.add(x));
       if (r.source_group === "bank" && r.added_by) banks.add(r.added_by);
-      if (r.layer) layers.add(r.layer);
       if (r.horizon) horizons.add(r.horizon);
     }
     const byName = (a, b) => a.localeCompare(b);
     fillSelect("f-topic", [...topics].sort(byName), (x) => x);
     fillSelect("f-country", [...countries].sort(byName), (x) => x);
     fillSelect("f-bank", [...banks].sort(byName), (x) => x);
-    fillSelect("f-layer", Object.keys(LAYERS).filter((k) => layers.has(k)), (k) => LAYERS[k]);
     fillSelect("f-horizon", Object.keys(HORIZONS).filter((k) => horizons.has(k)), (k) => HORIZONS[k]);
   } catch (e) {
     // filters stay at their defaults if the tags can't load
@@ -214,7 +205,6 @@ async function openPanel(id) {
     row("Source", src ? el("a", { href: src, target: "_blank", rel: "noopener noreferrer", text: new URL(src).hostname }) : null);
     row("Added by", s.added_by || "Anonymous");
     row("Added on", s.created_at ? new Date(s.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : null);
-    row("Layer", LAYERS[s.layer] || null);
     row("Horizon", HORIZONS[s.horizon] || null);
     row("Strength", s.strength ? cap(s.strength) : null);
     row("Topics", (s.themes || []).join(", ") || null);
@@ -514,7 +504,7 @@ function init() {
   document.querySelectorAll(".view-switch button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   let t;
   $("f-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadSignals(true), 350); });
-  ["f-topic", "f-country", "f-bank", "f-layer", "f-horizon"].forEach((id) => $(id).addEventListener("change", () => loadSignals(true)));
+  ["f-topic", "f-country", "f-bank", "f-horizon"].forEach((id) => $(id).addEventListener("change", () => loadSignals(true)));
   $("f-clear").addEventListener("click", () => { $("filters").reset(); loadSignals(true); });
   $("load-more").addEventListener("click", () => loadSignals(false));
   $("p-close").addEventListener("click", closePanel);
