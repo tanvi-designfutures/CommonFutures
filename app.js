@@ -207,7 +207,7 @@ function render() {
   const sr = state.search;
   if (sr && sr.meaningCount) {
     line += sr.wordCount
-      ? `. ${sr.wordCount} use your words; the rest are close in meaning.`
+      ? `. ${sr.wordCount} ${sr.wordCount === 1 ? "uses" : "use"} your words; the rest are close in meaning.`
       : ". None use your exact words; these are close in meaning.";
   }
   $("result-line").textContent = line;
