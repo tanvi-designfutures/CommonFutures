@@ -209,7 +209,7 @@ td.desc .flagged { display: block; margin-top: .3rem; }
 .flag-form .opt { font-weight: 400; color: var(--muted); }
 .me-line { margin: 0; font-size: .92rem; color: var(--muted); }
 .me-line .link { font-size: inherit; }
-.flag-form textarea, .flag-form input[type=email] { font: inherit; font-weight: 400; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.flag-form textarea, .flag-form input[type=email], .flag-form input[type=text] { font: inherit; font-weight: 400; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .flag-form textarea:focus, .flag-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .flag-form .consent { color: var(--muted); font-size: .88rem; }
 .flag-actions { display: flex; gap: 1rem; align-items: center; }
