@@ -400,6 +400,47 @@ async function loadFutures(id, box) {
   } catch (e) { if (state.openId === id) box.replaceChildren(el("p", { class: "muted", text: "Couldn't load possible futures." })); }
 }
 
+// ---------- remember the contributor on this device ----------
+// After a first contribution, the email and name stay in this browser only (localStorage) and fill
+// both forms next time. "Not you? Change" forgets them. Nothing here is sent anywhere else.
+const ME_KEY = "cf_contributor";
+const meForms = new Set();
+function loadMe() {
+  try {
+    const m = JSON.parse(localStorage.getItem(ME_KEY) || "null");
+    return m && typeof m.email === "string" && m.email ? { email: m.email, name: typeof m.name === "string" ? m.name : "" } : null;
+  } catch { return null; }
+}
+function saveMe(email, name) {
+  if (!email) return;
+  try { localStorage.setItem(ME_KEY, JSON.stringify({ email, name: name || "" })); } catch { /* private mode: nothing kept */ }
+}
+function forgetMe() {
+  try { localStorage.removeItem(ME_KEY); } catch { /* nothing kept */ }
+  for (const form of [...meForms]) {
+    if (!form.isConnected) { meForms.delete(form); continue; }
+    form.elements.email.value = ""; form.elements.name.value = "";
+    const line = form.querySelector(".me-line"); if (line) line.hidden = true;
+  }
+}
+// Fills a form's email and name from this device, with a "Not you? Change" link above them.
+function fillMe(form) {
+  meForms.add(form);
+  let line = form.querySelector(".me-line");
+  if (!line) {
+    const change = el("button", { type: "button", class: "link", text: "Not you? Change" });
+    change.addEventListener("click", () => { forgetMe(); form.elements.email.focus(); });
+    line = el("p", { class: "me-line" }, "We filled in your details from last time. ", change);
+    const first = form.elements.email.closest("label");
+    first.before(line);
+  }
+  const me = loadMe();
+  line.hidden = !me;
+  if (!me) return;
+  form.elements.email.value = me.email;
+  form.elements.name.value = me.name;
+}
+
 // ---------- imagine a possible future ----------
 // Adds a future through the add_possible_future function in Supabase. It goes public at once,
 // unless the database's word check holds it back as obscene or hateful.
@@ -407,6 +448,8 @@ const FUTURE_ERRORS = {
   too_short: "Please write a little more.",
   too_long: "Please keep it under 1,000 characters.",
   name_too_long: "Please keep your name under 80 characters.",
+  bad_email: "Please check your email address.",
+  too_many_person: "You've added several futures in the last hour. Please try again a little later.",
   duplicate: "This future is already on this signal.",
   too_many: "Many futures were added to this signal just now. Please try again later.",
   no_signal: "This signal isn't available.",
@@ -421,9 +464,11 @@ function futureSection(id, listBox) {
       el("textarea", { name: "story", rows: "4", maxlength: "1000", required: "" })),
     el("label", {}, "Your name ", el("span", { class: "opt", text: "(optional, leave empty to show as Anonymous)" }),
       el("input", { type: "text", name: "name", maxlength: "80", autocomplete: "name" })),
+    el("label", {}, "Your email ", el("span", { class: "opt", text: "(optional, links this future to your other contributions)" }),
+      el("input", { type: "email", name: "email", maxlength: "254", autocomplete: "email" })),
     el("div", { class: "hp", "aria-hidden": "true" },
       el("label", {}, "Leave this empty ", el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" }))),
-    el("p", { class: "consent", text: "Possible futures are imagined by the community and are not checked. Yours shows on this signal straight away." }),
+    el("p", { class: "consent", text: "Possible futures are imagined by the community and are not checked. Yours shows on this signal straight away. Your email stays private and is never shown." }),
     el("div", { class: "flag-actions" }, send, cancel),
     note,
   );
@@ -433,7 +478,7 @@ function futureSection(id, listBox) {
   const show = (open) => {
     form.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
-    if (open) { tell(""); form.scrollIntoView({ block: "nearest" }); form.querySelector("textarea").focus(); }
+    if (open) { fillMe(form); tell(""); form.scrollIntoView({ block: "nearest" }); form.querySelector("textarea").focus(); }
   };
   toggle.addEventListener("click", () => show(form.hidden));
   cancel.addEventListener("click", () => { form.reset(); show(false); toggle.focus(); });
@@ -450,12 +495,14 @@ function futureSection(id, listBox) {
     const story = val("story");
     if (story.length < 5) { tell(FUTURE_ERRORS.too_short, true); return; }
     const name = val("name");
+    const email = val("email").toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { tell(FUTURE_ERRORS.bad_email, true); return; }
     send.disabled = true; tell("Adding…");
     try {
       const res = await fetch(`${CONFIG.api}/rpc/add_possible_future`, {
         method: "POST",
         headers: { apikey: CONFIG.key, "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ signal: id, story, name: name || null }),
+        body: JSON.stringify(email ? { signal: id, story, name: name || null, email } : { signal: id, story, name: name || null }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -463,6 +510,7 @@ function futureSection(id, listBox) {
         tell(known || `Sorry, your future could not be added. Please try again, or write to ${CONFIG.contactEmail}.`, true);
         return;
       }
+      if (email) saveMe(email, name);
       if (out?.status === "approved") {
         let ul = listBox.querySelector("ul.futures");
         if (!ul) { ul = el("ul", { class: "futures" }); listBox.replaceChildren(ul); }
@@ -634,6 +682,7 @@ function setupSignalForm() {
   };
   form.querySelectorAll('input[name="source_kind"]').forEach((r) => r.addEventListener("change", pickSource));
   pickSource();
+  fillMe(form);
   const fail = () => tell(`Sorry, your signal could not be added. Please try again, or write to ${CONFIG.contactEmail}.`, true);
 
   form.addEventListener("submit", async (e) => {
@@ -641,7 +690,7 @@ function setupSignalForm() {
     const f = new FormData(form);
     const val = (k) => String(f.get(k) || "").trim();
     // Bots fill the hidden field; people never see it. Pretend it worked and send nothing.
-    if (val("website")) { form.reset(); pickSource(); tell("Thank you. Your signal is added."); return; }
+    if (val("website")) { form.reset(); pickSource(); fillMe(form); tell("Thank you. Your signal is added."); return; }
     const own = val("source_kind") === "own";
     const body = {
       what: val("what"), why: val("why"),
@@ -664,7 +713,8 @@ function setupSignalForm() {
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) { const known = SIGNAL_ERRORS[out?.message]; known ? tell(known, true) : fail(); return; }
-      form.reset(); pickSource();
+      saveMe(body.email.toLowerCase(), body.name || "");
+      form.reset(); pickSource(); fillMe(form);
       if (out?.status === "approved" && UUID.test(out?.id || "")) {
         const see = el("a", { href: `?signal=${out.id}`, text: "See your signal" });
         see.addEventListener("click", (ev) => { ev.preventDefault(); openPanel(out.id); });
